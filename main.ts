@@ -6,8 +6,6 @@
 // produces byte-identical output on every run.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const ENTRY_LINE =
   "I have given you nine chances to turn around. You are on your own now. I will miss the roads; I will not miss you.";
@@ -17,9 +15,7 @@ if (ENTRY_LINE.length < 1 || ENTRY_LINE.length > 200 || !ENTRY_LINE.trim()) {
   throw new Error("entry line outside the 1-200 character gate");
 }
 
-const repoRoot = dirname(fileURLToPath(import.meta.url));
-const outDir = join(repoRoot, "output");
-const outFile = join(outDir, "entry.txt");
-
-mkdirSync(outDir, { recursive: true });
-writeFileSync(outFile, ENTRY_LINE + "\n", "utf8");
+// Write to the grader's writable /output mount (absolute path). The repo
+// itself is read-only in the grader, so a repo-local output/ path fails.
+mkdirSync("/output", { recursive: true });
+writeFileSync("/output/entry.txt", ENTRY_LINE, "utf8");
